@@ -139,6 +139,14 @@ struct BlockData {
     // TODO: track more nicely the set of targets reachable from a node: panic, return, exit loop,
     // continue loop (this is a partial order).
     pub only_reach_error: bool,
+    /// Node from which control-flow goes straight to the end of the function: no switch and no
+    /// loop is reachable from it (ignoring unwind edges). This is typically an early return such
+    /// as the error branch of a `?`, followed by the drops of the live locals.
+    pub straight_to_exit: bool,
+    /// Node that only cleans up before returning: it and the nodes after it only contain
+    /// `StorageDead`s, drops and gotos, and end with a `return`. Such tails are shared between
+    /// the early exits (e.g. `?`s) of a scope.
+    pub is_cleanup_tail: bool,
     /// List of reachable nodes, with the length of shortest path to them. Includes the current
     /// node.
     pub shortest_paths: hashbrown::HashMap<BlockId, usize>,
@@ -190,6 +198,8 @@ impl CfgInfo {
                 immediately_dominated_merge_targets: Default::default(),
                 within_loops: Default::default(),
                 only_reach_error: false,
+                straight_to_exit: false,
+                is_cleanup_tail: false,
                 shortest_paths: Default::default(),
                 flow: empty_flow.clone(),
                 exit_info: Default::default(),
@@ -289,6 +299,34 @@ impl CfgInfo {
                 block_data[block_id].only_reach_error = true;
             }
 
+            // Compute the nodes that go straight to the end of the function.
+            {
+                let regular_targets = targets
+                    .iter()
+                    .copied()
+                    .filter(|&tgt| block_data[block_id].is_unwind || !block_data[tgt].is_unwind)
+                    .collect_vec();
+                block_data[block_id].straight_to_exit = !block_data[block_id].is_switch
+                    && regular_targets
+                        .iter()
+                        .all(|&tgt| fwd_targets.contains(&tgt) && block_data[tgt].straight_to_exit);
+                let only_cleanup_statements = block
+                    .statements
+                    .iter()
+                    .all(|st| st.kind.is_storage_dead() || st.kind.is_nop());
+                let cleanup_terminator = match &block.terminator.kind {
+                    src::TerminatorKind::Return => true,
+                    src::TerminatorKind::Goto { .. } | src::TerminatorKind::Drop { .. } => {
+                        regular_targets.iter().all(|&tgt| {
+                            fwd_targets.contains(&tgt) && block_data[tgt].is_cleanup_tail
+                        })
+                    }
+                    _ => false,
+                };
+                block_data[block_id].is_cleanup_tail =
+                    only_cleanup_statements && cleanup_terminator;
+            }
+
             // Compute the flows between each pair of nodes.
             let mut flow: IndexVec<src::BlockId, Flow> = mem::take(&mut block_data[block_id].flow);
             // The flow to self is 1.
@@ -296,6 +334,13 @@ impl CfgInfo {
             // If a block has both regular and unwind targets, don't let the unwind path dilute
             // the normal-control-flow heuristic used to pick switch exits. Unwind-only subgraphs
             // still flow through their own targets.
+            // Likewise, early exits (e.g. the error branch of a `?`) don't count: otherwise a
+            // sequence of `?`s inside a branch dilutes the flow reaching the point where the
+            // branches join, and we pick as switch exit a node that is not that join point.
+            // Everything after the real join point then gets duplicated in every branch, which
+            // compounds with nesting and can make bodies explode. An early exit is a child that
+            // goes straight to the end of the function and that only shares cleanup code (drops
+            // before returning) with the other children.
             let mut flow_targets = fwd_targets
                 .iter()
                 .copied()
@@ -303,6 +348,24 @@ impl CfgInfo {
                 .collect_vec();
             if flow_targets.is_empty() {
                 flow_targets = fwd_targets;
+            } else {
+                let continuing = flow_targets
+                    .iter()
+                    .copied()
+                    .filter(|&child| !block_data[child].straight_to_exit)
+                    .collect_vec();
+                if !continuing.is_empty() {
+                    flow_targets.retain(|&child| {
+                        !block_data[child].straight_to_exit
+                            || block_data[child].reachable_including_self().any(|bid| {
+                                !block_data[bid].is_cleanup_tail
+                                    && !block_data[bid].is_unwind
+                                    && continuing.iter().any(|&other| {
+                                        block_data[other].shortest_paths.contains_key(&bid)
+                                    })
+                            })
+                    });
+                }
             }
             // Divide the flow from each child to a given target block by the number of children.
             // This is a sparse matrix multiplication and could be implemented using a linalg

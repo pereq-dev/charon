@@ -1,0 +1,2553 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::convert::From
+#[lang_item(From)]
+#[diagnostic_item("From")]
+pub trait From<Self, T>
+{
+    proof ImpliedClause0: (Self: Sized)
+    proof ImpliedClause1: (T: Sized)
+    fn from;
+    non-dyn-compatible
+}
+
+// Full name: core::convert::{impl From<T> for T}::from
+pub fn from<T>(_1: T) -> T
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::convert::{impl From<T> for T}
+impl<T> "impl_From_for_T" From<T> for T
+where
+    TraitClause0: (T: Sized),
+{
+    proof ImpliedClause0: (T: Sized) = TraitClause0
+    proof ImpliedClause1: (T: Sized) = TraitClause0
+    fn from = from<T>[TraitClause0]
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::mem::maybe_uninit::MaybeUninit
+#[lang_item(MaybeUninit)]
+pub opaque type MaybeUninit<T>
+where
+    TraitClause0: (T: Sized),
+
+// Full name: core::mem::drop
+#[diagnostic_item("mem_drop")]
+pub fn drop<T>(_1: T)
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Destruct),
+= <opaque>
+
+// Full name: core::ops::control_flow::ControlFlow
+#[diagnostic_item("ControlFlow")]
+pub enum ControlFlow<B, C>
+where
+    TraitClause0: (B: Sized),
+    TraitClause1: (C: Sized),
+{
+  Continue { _0: C },
+  Break { _0: B },
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T>
+where
+    TraitClause0: (T: Sized),
+{
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::option::Option::{impl Destruct for Option<T>[TraitClause0]}::drop_glue
+unsafe fn impl_Destruct_for_Option::drop_glue<'_0, T>(_1: &'_0 mut Option<T>[TraitClause0])
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::option::{Option<T>[TraitClause0]}::is_some
+pub fn is_some<'_0, T>(_1: &'_0 Option<T>[TraitClause0]) -> bool
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (E: Sized),
+{
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::result::{impl Try for Result<T, E>[TraitClause0, TraitClause1]}::branch
+pub fn branch<T, E>(_1: Result<T, E>[TraitClause0, TraitClause1]) -> ControlFlow<Result<!, E>[{built_in impl Sized for !}, TraitClause1], T>[{built_in impl Sized for Result<!, E>[{built_in impl Sized for !}, TraitClause1]}, TraitClause0]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (E: Sized),
+= <opaque>
+
+// Full name: core::result::{impl FromResidual<Result<!, E>[{built_in impl Sized for !}, TraitClause1]> for Result<T, F>[TraitClause0, TraitClause2]}::from_residual
+#[track_caller]
+pub fn from_residual<T, E, F>(_1: Result<!, E>[{built_in impl Sized for !}, TraitClause1]) -> Result<T, F>[TraitClause0, TraitClause2]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (E: Sized),
+    TraitClause2: (F: Sized),
+    TraitClause3: (F: From<E>),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::index
+pub fn impl_SliceIndex_slice_for_usize::index<'_0, T>(_1: usize, _2: &'_0 [T]) -> &'_0 T
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T>
+where
+    TraitClause0: (T: MetaSized),
+    TraitClause1: (type_error("removed allocator parameter"): Sized),
+
+// Full name: alloc::boxed::Box::{impl Destruct for Box<T>[TraitClause0, TraitClause1]}::drop_glue
+unsafe fn impl_Destruct_for_Box::drop_glue<'_0, T, A>(_1: &'_0 mut Box<T>[TraitClause0, TraitClause1])
+where
+    TraitClause0: (T: MetaSized),
+    TraitClause1: (A: Sized),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::boxed::{Box<T>[TraitClause0::ImpliedClause0, {built_in impl Sized for Global}]}::new
+#[track_caller]
+#[diagnostic_item("box_new")]
+pub fn new<T>(_1: T) -> Box<T>[TraitClause0::ImpliedClause0, {built_in impl Sized for Global}]
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: alloc::vec::Vec
+#[diagnostic_item("Vec")]
+pub opaque type Vec<T>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (type_error("removed allocator parameter"): Sized),
+
+// Full name: alloc::slice::{[T]}::into_vec
+pub fn into_vec<T, A>(_1: Box<[T]>[{built_in impl MetaSized for [T]}, TraitClause1]) -> Vec<T>[TraitClause0, TraitClause1]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (A: Sized),
+= <opaque>
+
+// Full name: alloc::vec::Vec::{impl Destruct for Vec<T>[TraitClause0, TraitClause1]}::drop_glue
+unsafe fn impl_Destruct_for_Vec::drop_glue<'_0, T, A>(_1: &'_0 mut Vec<T>[TraitClause0, TraitClause1])
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (A: Sized),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::vec::Vec::{impl Destruct for Vec<T>[TraitClause0, TraitClause1]}
+impl<T, A> "impl_Destruct_for_Vec" Destruct for Vec<T>[TraitClause0, TraitClause1]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (A: Sized),
+{
+    fn drop_glue<'_0_1> = impl_Destruct_for_Vec::drop_glue<'_0_1, T, A>[TraitClause0, TraitClause1]
+    non-dyn-compatible
+}
+
+// Full name: test_crate::f
+pub fn f(b: bool) -> Result<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}]
+{
+    let _0: Result<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}]; // return
+    let b: bool; // arg #1
+    let _2: bool; // anonymous local
+    let _3: (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = copy b
+    if move _2 {
+    } else {
+        storage_live(_3)
+        _3 = ()
+        _0 = Result::Err { _0: move _3 }
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(b)
+        return
+    }
+    _0 = Result::Ok { _0: const 1u32 }
+    storage_dead(_2)
+    storage_dead(b)
+    return
+}
+
+// Full name: test_crate::g
+pub fn g<'_0>(c: &'_0 [bool], v: Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}], w: Option<Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]) -> Result<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}]
+{
+    let _0: Result<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}]; // return
+    let c: &'1 [bool]; // arg #1
+    let v: Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]; // arg #2
+    let w: Option<Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]; // arg #3
+    let a: Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]; // local
+    let _5: Box<MaybeUninit<[u8; 1usize]>[{built_in impl Sized for [u8; 1usize]}]>[{built_in impl MetaSized for MaybeUninit<[u8; 1usize]>[{built_in impl Sized for [u8; 1usize]}]}, {built_in impl Sized for Global}]; // anonymous local
+    let r: u32; // local
+    let _7: bool; // anonymous local
+    let _8: usize; // anonymous local
+    let _9: bool; // anonymous local
+    let _10: &'3 Option<Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]; // anonymous local
+    let _11: ControlFlow<Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}], u32>[{built_in impl Sized for Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]}, {built_in impl Sized for u32}]; // anonymous local
+    let _12: Result<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}]; // anonymous local
+    let _13: bool; // anonymous local
+    let _14: usize; // anonymous local
+    let residual_15: Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]; // local
+    let _16: Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]; // anonymous local
+    let val_17: u32; // local
+    let _18: ControlFlow<Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}], u32>[{built_in impl Sized for Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]}, {built_in impl Sized for u32}]; // anonymous local
+    let _19: Result<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}]; // anonymous local
+    let _20: bool; // anonymous local
+    let _21: usize; // anonymous local
+    let residual_22: Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]; // local
+    let _23: Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]; // anonymous local
+    let val_24: u32; // local
+    let x_25: u32; // local
+    let _26: ControlFlow<Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}], u32>[{built_in impl Sized for Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]}, {built_in impl Sized for u32}]; // anonymous local
+    let _27: Result<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}]; // anonymous local
+    let _28: bool; // anonymous local
+    let _29: usize; // anonymous local
+    let residual_30: Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]; // local
+    let _31: Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]; // anonymous local
+    let val_32: u32; // local
+    let y_33: u32; // local
+    let _34: ControlFlow<Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}], u32>[{built_in impl Sized for Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]}, {built_in impl Sized for u32}]; // anonymous local
+    let _35: Result<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}]; // anonymous local
+    let _36: bool; // anonymous local
+    let _37: usize; // anonymous local
+    let residual_38: Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]; // local
+    let _39: Result<!, ()>[{built_in impl Sized for !}, {built_in impl Sized for ()}]; // anonymous local
+    let val_40: u32; // local
+    let _41: (); // anonymous local
+    let _42: Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]; // anonymous local
+    let _43: (); // anonymous local
+    let _44: Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]; // anonymous local
+    let _45: u32; // anonymous local
+    let _46: u32; // anonymous local
+    let _47: u32; // anonymous local
+    let _48: u32; // anonymous local
+    let _49: u32; // anonymous local
+    let _50: u32; // anonymous local
+    let _51: u32; // anonymous local
+    let ret: Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]; // local
+    let x_53: Box<[u8; 1usize]>[{built_in impl MetaSized for [u8; 1usize]}, {built_in impl Sized for Global}]; // local
+    let y_54: Box<[u8]>[{built_in impl MetaSized for [u8]}, {built_in impl Sized for Global}]; // local
+    let _55: [u8; 1usize]; // anonymous local
+    let _56: Box<[u8; 1usize]>[{built_in impl MetaSized for [u8; 1usize]}, {built_in impl Sized for Global}]; // anonymous local
+    let _57: &'_ [bool]; // anonymous local
+    let _58: &'_ bool; // anonymous local
+    let _59: &'_ [bool]; // anonymous local
+    let _60: &'_ bool; // anonymous local
+    let _61: &'_ [bool]; // anonymous local
+    let _62: &'_ bool; // anonymous local
+    let _63: &'_ [bool]; // anonymous local
+    let _64: &'_ bool; // anonymous local
+    let _65: &'_ [bool]; // anonymous local
+    let _66: &'_ bool; // anonymous local
+    let _67: &'_ [bool]; // anonymous local
+    let _68: &'_ bool; // anonymous local
+
+    storage_live(_0)
+    storage_live(_49)
+    storage_live(_51)
+    storage_live(a)
+    storage_live(_5)
+    storage_live(_55)
+    _55 = [const 1u8]
+    storage_live(_56)
+    _56 = new<[u8; 1usize]>[{built_in impl Sized for [u8; 1usize]}](move _55)
+    ↳⚡ conditional_drop[impl_Destruct_for_Box::drop_glue<'7, MaybeUninit<[u8; 1usize]>[{built_in impl Sized for [u8; 1usize]}], Global>[{built_in impl MetaSized for MaybeUninit<[u8; 1usize]>[{built_in impl Sized for [u8; 1usize]}]}, {built_in impl Sized for Global}]] _5
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    storage_live(ret)
+    storage_live(x_53)
+    storage_live(y_54)
+    storage_dead(_55)
+    x_53 = noretag move _56
+    storage_dead(_56)
+    y_54 = unsize_cast<Box<[u8]>[{built_in impl MetaSized for [u8]}, {built_in impl Sized for Global}], 1usize>(move x_53)
+    ret = into_vec<u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}](move y_54)
+    ↳⚡ storage_dead(y_54)
+        storage_dead(x_53)
+        conditional_drop[impl_Destruct_for_Box::drop_glue<'7, MaybeUninit<[u8; 1usize]>[{built_in impl Sized for [u8; 1usize]}], Global>[{built_in impl MetaSized for MaybeUninit<[u8; 1usize]>[{built_in impl Sized for [u8; 1usize]}]}, {built_in impl Sized for Global}]] _5
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    storage_dead(y_54)
+    storage_dead(x_53)
+    a = move ret
+    storage_dead(_5)
+    fake_read(a)
+    storage_live(r)
+    storage_live(_7)
+    storage_live(_8)
+    _8 = const 0usize
+    storage_live(_63)
+    _63 = &(*c) with_metadata(copy c.metadata)
+    storage_live(_64)
+    _64 = impl_SliceIndex_slice_for_usize::index<'_, bool>[{built_in impl Sized for bool}](copy _8, move _63)
+    ↳⚡ undefined_behavior
+    _7 = copy (*_64)
+    if move _7 {
+        storage_dead(_8)
+        storage_live(_9)
+        storage_live(_10)
+        _10 = &w
+        _9 = is_some<'10, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}](move _10)
+        ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                storage_dead(_68)
+                storage_dead(_67)
+                storage_dead(_66)
+                storage_dead(_65)
+                storage_dead(_64)
+                storage_dead(_63)
+                storage_dead(_62)
+                storage_dead(_61)
+                storage_dead(_60)
+                storage_dead(_59)
+                storage_dead(_58)
+                storage_dead(_57)
+                storage_dead(ret)
+                unwind_terminate
+            conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                storage_dead(_68)
+                storage_dead(_67)
+                storage_dead(_66)
+                storage_dead(_65)
+                storage_dead(_64)
+                storage_dead(_63)
+                storage_dead(_62)
+                storage_dead(_61)
+                storage_dead(_60)
+                storage_dead(_59)
+                storage_dead(_58)
+                storage_dead(_57)
+                storage_dead(ret)
+                unwind_terminate
+            conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                storage_dead(_68)
+                storage_dead(_67)
+                storage_dead(_66)
+                storage_dead(_65)
+                storage_dead(_64)
+                storage_dead(_63)
+                storage_dead(_62)
+                storage_dead(_61)
+                storage_dead(_60)
+                storage_dead(_59)
+                storage_dead(_58)
+                storage_dead(_57)
+                storage_dead(ret)
+                unwind_terminate
+            storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            unwind_continue
+        if move _9 {
+            storage_dead(_10)
+            storage_live(_11)
+            storage_live(_12)
+            storage_live(_13)
+            storage_live(_14)
+            _14 = const 1usize
+            storage_live(_57)
+            _57 = &(*c) with_metadata(copy c.metadata)
+            storage_live(_58)
+            _58 = impl_SliceIndex_slice_for_usize::index<'_, bool>[{built_in impl Sized for bool}](copy _14, move _57)
+            ↳⚡ undefined_behavior
+            _13 = copy (*_58)
+            _12 = f(move _13)
+            ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            storage_dead(_13)
+            _11 = branch<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}](move _12)
+            ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            storage_dead(_12)
+            match _11 {
+                ControlFlow::Continue => {
+                },
+                ControlFlow::Break => {
+                    storage_live(residual_15)
+                    residual_15 = copy (_11 as variant ControlFlow::Break)._0
+                    storage_live(_16)
+                    _16 = copy residual_15
+                    _0 = from_residual<u32, (), ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}, {built_in impl Sized for ()}, impl_From_for_T<()>[{built_in impl Sized for ()}]](move _16)
+                    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        unwind_continue
+                    storage_dead(_16)
+                    storage_dead(residual_15)
+                    storage_dead(_14)
+                    storage_dead(_11)
+                    storage_dead(_9)
+                    storage_dead(_7)
+                    storage_dead(r)
+                    conditional_drop[impl_Destruct_for_Vec::drop_glue<'11, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                    ↳⚡ conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        unwind_continue
+                    storage_dead(a)
+                    conditional_drop[impl_Destruct_for_Option::drop_glue<'12, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        unwind_continue
+                    conditional_drop[impl_Destruct_for_Vec::drop_glue<'13, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                    ↳⚡ storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        unwind_continue
+                    storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    return
+                },
+            }
+            storage_live(val_17)
+            val_17 = copy (_11 as variant ControlFlow::Continue)._0
+            r = copy val_17
+            storage_dead(val_17)
+            storage_dead(_14)
+            storage_dead(_11)
+        } else {
+            storage_dead(_10)
+            storage_live(_18)
+            storage_live(_19)
+            storage_live(_20)
+            storage_live(_21)
+            _21 = const 2usize
+            storage_live(_59)
+            _59 = &(*c) with_metadata(copy c.metadata)
+            storage_live(_60)
+            _60 = impl_SliceIndex_slice_for_usize::index<'_, bool>[{built_in impl Sized for bool}](copy _21, move _59)
+            ↳⚡ undefined_behavior
+            _20 = copy (*_60)
+            _19 = f(move _20)
+            ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            storage_dead(_20)
+            _18 = branch<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}](move _19)
+            ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            storage_dead(_19)
+            match _18 {
+                ControlFlow::Continue => {
+                },
+                ControlFlow::Break => {
+                    storage_live(residual_22)
+                    residual_22 = copy (_18 as variant ControlFlow::Break)._0
+                    storage_live(_23)
+                    _23 = copy residual_22
+                    _0 = from_residual<u32, (), ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}, {built_in impl Sized for ()}, impl_From_for_T<()>[{built_in impl Sized for ()}]](move _23)
+                    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        unwind_continue
+                    storage_dead(_23)
+                    storage_dead(residual_22)
+                    storage_dead(_21)
+                    storage_dead(_18)
+                    storage_dead(_9)
+                    storage_dead(_7)
+                    storage_dead(r)
+                    conditional_drop[impl_Destruct_for_Vec::drop_glue<'11, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                    ↳⚡ conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        unwind_continue
+                    storage_dead(a)
+                    conditional_drop[impl_Destruct_for_Option::drop_glue<'12, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                        ↳⚡ storage_dead(_51)
+                            storage_dead(_49)
+                            storage_dead(w)
+                            storage_dead(v)
+                            storage_dead(c)
+                            storage_dead(_68)
+                            storage_dead(_67)
+                            storage_dead(_66)
+                            storage_dead(_65)
+                            storage_dead(_64)
+                            storage_dead(_63)
+                            storage_dead(_62)
+                            storage_dead(_61)
+                            storage_dead(_60)
+                            storage_dead(_59)
+                            storage_dead(_58)
+                            storage_dead(_57)
+                            storage_dead(ret)
+                            unwind_terminate
+                        storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        unwind_continue
+                    conditional_drop[impl_Destruct_for_Vec::drop_glue<'13, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                    ↳⚡ storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        unwind_continue
+                    storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    return
+                },
+            }
+            storage_live(val_24)
+            val_24 = copy (_18 as variant ControlFlow::Continue)._0
+            r = copy val_24
+            storage_dead(val_24)
+            storage_dead(_21)
+            storage_dead(_18)
+        }
+    } else {
+        storage_dead(_8)
+        storage_live(_18)
+        storage_live(_19)
+        storage_live(_20)
+        storage_live(_21)
+        _21 = const 2usize
+        storage_live(_61)
+        _61 = &(*c) with_metadata(copy c.metadata)
+        storage_live(_62)
+        _62 = impl_SliceIndex_slice_for_usize::index<'_, bool>[{built_in impl Sized for bool}](copy _21, move _61)
+        ↳⚡ undefined_behavior
+        _20 = copy (*_62)
+        _19 = f(move _20)
+        ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                storage_dead(_68)
+                storage_dead(_67)
+                storage_dead(_66)
+                storage_dead(_65)
+                storage_dead(_64)
+                storage_dead(_63)
+                storage_dead(_62)
+                storage_dead(_61)
+                storage_dead(_60)
+                storage_dead(_59)
+                storage_dead(_58)
+                storage_dead(_57)
+                storage_dead(ret)
+                unwind_terminate
+            conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                storage_dead(_68)
+                storage_dead(_67)
+                storage_dead(_66)
+                storage_dead(_65)
+                storage_dead(_64)
+                storage_dead(_63)
+                storage_dead(_62)
+                storage_dead(_61)
+                storage_dead(_60)
+                storage_dead(_59)
+                storage_dead(_58)
+                storage_dead(_57)
+                storage_dead(ret)
+                unwind_terminate
+            conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                storage_dead(_68)
+                storage_dead(_67)
+                storage_dead(_66)
+                storage_dead(_65)
+                storage_dead(_64)
+                storage_dead(_63)
+                storage_dead(_62)
+                storage_dead(_61)
+                storage_dead(_60)
+                storage_dead(_59)
+                storage_dead(_58)
+                storage_dead(_57)
+                storage_dead(ret)
+                unwind_terminate
+            storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            unwind_continue
+        storage_dead(_20)
+        _18 = branch<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}](move _19)
+        ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                storage_dead(_68)
+                storage_dead(_67)
+                storage_dead(_66)
+                storage_dead(_65)
+                storage_dead(_64)
+                storage_dead(_63)
+                storage_dead(_62)
+                storage_dead(_61)
+                storage_dead(_60)
+                storage_dead(_59)
+                storage_dead(_58)
+                storage_dead(_57)
+                storage_dead(ret)
+                unwind_terminate
+            conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                storage_dead(_68)
+                storage_dead(_67)
+                storage_dead(_66)
+                storage_dead(_65)
+                storage_dead(_64)
+                storage_dead(_63)
+                storage_dead(_62)
+                storage_dead(_61)
+                storage_dead(_60)
+                storage_dead(_59)
+                storage_dead(_58)
+                storage_dead(_57)
+                storage_dead(ret)
+                unwind_terminate
+            conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                storage_dead(_68)
+                storage_dead(_67)
+                storage_dead(_66)
+                storage_dead(_65)
+                storage_dead(_64)
+                storage_dead(_63)
+                storage_dead(_62)
+                storage_dead(_61)
+                storage_dead(_60)
+                storage_dead(_59)
+                storage_dead(_58)
+                storage_dead(_57)
+                storage_dead(ret)
+                unwind_terminate
+            storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            unwind_continue
+        storage_dead(_19)
+        match _18 {
+            ControlFlow::Continue => {
+            },
+            ControlFlow::Break => {
+                storage_live(residual_22)
+                residual_22 = copy (_18 as variant ControlFlow::Break)._0
+                storage_live(_23)
+                _23 = copy residual_22
+                _0 = from_residual<u32, (), ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}, {built_in impl Sized for ()}, impl_From_for_T<()>[{built_in impl Sized for ()}]](move _23)
+                ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                    ↳⚡ storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        storage_dead(_68)
+                        storage_dead(_67)
+                        storage_dead(_66)
+                        storage_dead(_65)
+                        storage_dead(_64)
+                        storage_dead(_63)
+                        storage_dead(_62)
+                        storage_dead(_61)
+                        storage_dead(_60)
+                        storage_dead(_59)
+                        storage_dead(_58)
+                        storage_dead(_57)
+                        storage_dead(ret)
+                        unwind_terminate
+                    conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                    ↳⚡ storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        storage_dead(_68)
+                        storage_dead(_67)
+                        storage_dead(_66)
+                        storage_dead(_65)
+                        storage_dead(_64)
+                        storage_dead(_63)
+                        storage_dead(_62)
+                        storage_dead(_61)
+                        storage_dead(_60)
+                        storage_dead(_59)
+                        storage_dead(_58)
+                        storage_dead(_57)
+                        storage_dead(ret)
+                        unwind_terminate
+                    conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                    ↳⚡ storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        storage_dead(_68)
+                        storage_dead(_67)
+                        storage_dead(_66)
+                        storage_dead(_65)
+                        storage_dead(_64)
+                        storage_dead(_63)
+                        storage_dead(_62)
+                        storage_dead(_61)
+                        storage_dead(_60)
+                        storage_dead(_59)
+                        storage_dead(_58)
+                        storage_dead(_57)
+                        storage_dead(ret)
+                        unwind_terminate
+                    storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    unwind_continue
+                storage_dead(_23)
+                storage_dead(residual_22)
+                storage_dead(_21)
+                storage_dead(_18)
+                storage_dead(_9)
+                storage_dead(_7)
+                storage_dead(r)
+                conditional_drop[impl_Destruct_for_Vec::drop_glue<'11, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                ↳⚡ conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                    ↳⚡ storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        storage_dead(_68)
+                        storage_dead(_67)
+                        storage_dead(_66)
+                        storage_dead(_65)
+                        storage_dead(_64)
+                        storage_dead(_63)
+                        storage_dead(_62)
+                        storage_dead(_61)
+                        storage_dead(_60)
+                        storage_dead(_59)
+                        storage_dead(_58)
+                        storage_dead(_57)
+                        storage_dead(ret)
+                        unwind_terminate
+                    conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                    ↳⚡ storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        storage_dead(_68)
+                        storage_dead(_67)
+                        storage_dead(_66)
+                        storage_dead(_65)
+                        storage_dead(_64)
+                        storage_dead(_63)
+                        storage_dead(_62)
+                        storage_dead(_61)
+                        storage_dead(_60)
+                        storage_dead(_59)
+                        storage_dead(_58)
+                        storage_dead(_57)
+                        storage_dead(ret)
+                        unwind_terminate
+                    storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    unwind_continue
+                storage_dead(a)
+                conditional_drop[impl_Destruct_for_Option::drop_glue<'12, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                    ↳⚡ storage_dead(_51)
+                        storage_dead(_49)
+                        storage_dead(w)
+                        storage_dead(v)
+                        storage_dead(c)
+                        storage_dead(_68)
+                        storage_dead(_67)
+                        storage_dead(_66)
+                        storage_dead(_65)
+                        storage_dead(_64)
+                        storage_dead(_63)
+                        storage_dead(_62)
+                        storage_dead(_61)
+                        storage_dead(_60)
+                        storage_dead(_59)
+                        storage_dead(_58)
+                        storage_dead(_57)
+                        storage_dead(ret)
+                        unwind_terminate
+                    storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    unwind_continue
+                conditional_drop[impl_Destruct_for_Vec::drop_glue<'13, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    unwind_continue
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                storage_dead(_68)
+                storage_dead(_67)
+                storage_dead(_66)
+                storage_dead(_65)
+                storage_dead(_64)
+                storage_dead(_63)
+                storage_dead(_62)
+                storage_dead(_61)
+                storage_dead(_60)
+                storage_dead(_59)
+                storage_dead(_58)
+                storage_dead(_57)
+                storage_dead(ret)
+                return
+            },
+        }
+        storage_live(val_24)
+        val_24 = copy (_18 as variant ControlFlow::Continue)._0
+        r = copy val_24
+        storage_dead(val_24)
+        storage_dead(_21)
+        storage_dead(_18)
+    }
+    storage_dead(_9)
+    storage_dead(_7)
+    fake_read(r)
+    storage_live(x_25)
+    storage_live(_26)
+    storage_live(_27)
+    storage_live(_28)
+    storage_live(_29)
+    _29 = const 3usize
+    storage_live(_65)
+    _65 = &(*c) with_metadata(copy c.metadata)
+    storage_live(_66)
+    _66 = impl_SliceIndex_slice_for_usize::index<'_, bool>[{built_in impl Sized for bool}](copy _29, move _65)
+    ↳⚡ undefined_behavior
+    _28 = copy (*_66)
+    _27 = f(move _28)
+    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    storage_dead(_28)
+    _26 = branch<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}](move _27)
+    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    storage_dead(_27)
+    match _26 {
+        ControlFlow::Continue => {
+        },
+        ControlFlow::Break => {
+            storage_live(residual_30)
+            residual_30 = copy (_26 as variant ControlFlow::Break)._0
+            storage_live(_31)
+            _31 = copy residual_30
+            _0 = from_residual<u32, (), ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}, {built_in impl Sized for ()}, impl_From_for_T<()>[{built_in impl Sized for ()}]](move _31)
+            ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            storage_dead(_31)
+            storage_dead(residual_30)
+            storage_dead(_29)
+            storage_dead(_26)
+            storage_dead(x_25)
+            storage_dead(r)
+            conditional_drop[impl_Destruct_for_Vec::drop_glue<'11, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+            ↳⚡ conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            storage_dead(a)
+            conditional_drop[impl_Destruct_for_Option::drop_glue<'12, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+            ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            conditional_drop[impl_Destruct_for_Vec::drop_glue<'13, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            return
+        },
+    }
+    storage_live(val_32)
+    val_32 = copy (_26 as variant ControlFlow::Continue)._0
+    x_25 = copy val_32
+    storage_dead(val_32)
+    fake_read(x_25)
+    storage_dead(_29)
+    storage_dead(_26)
+    storage_live(y_33)
+    storage_live(_34)
+    storage_live(_35)
+    storage_live(_36)
+    storage_live(_37)
+    _37 = const 4usize
+    storage_live(_67)
+    _67 = &(*c) with_metadata(copy c.metadata)
+    storage_live(_68)
+    _68 = impl_SliceIndex_slice_for_usize::index<'_, bool>[{built_in impl Sized for bool}](copy _37, move _67)
+    ↳⚡ undefined_behavior
+    _36 = copy (*_68)
+    _35 = f(move _36)
+    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    storage_dead(_36)
+    _34 = branch<u32, ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}](move _35)
+    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    storage_dead(_35)
+    match _34 {
+        ControlFlow::Continue => {
+        },
+        ControlFlow::Break => {
+            storage_live(residual_38)
+            residual_38 = copy (_34 as variant ControlFlow::Break)._0
+            storage_live(_39)
+            _39 = copy residual_38
+            _0 = from_residual<u32, (), ()>[{built_in impl Sized for u32}, {built_in impl Sized for ()}, {built_in impl Sized for ()}, impl_From_for_T<()>[{built_in impl Sized for ()}]](move _39)
+            ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            storage_dead(_39)
+            storage_dead(residual_38)
+            storage_dead(_37)
+            storage_dead(_34)
+            storage_dead(y_33)
+            storage_dead(x_25)
+            storage_dead(r)
+            conditional_drop[impl_Destruct_for_Vec::drop_glue<'11, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+            ↳⚡ conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            storage_dead(a)
+            conditional_drop[impl_Destruct_for_Option::drop_glue<'12, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+            ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+                ↳⚡ storage_dead(_51)
+                    storage_dead(_49)
+                    storage_dead(w)
+                    storage_dead(v)
+                    storage_dead(c)
+                    storage_dead(_68)
+                    storage_dead(_67)
+                    storage_dead(_66)
+                    storage_dead(_65)
+                    storage_dead(_64)
+                    storage_dead(_63)
+                    storage_dead(_62)
+                    storage_dead(_61)
+                    storage_dead(_60)
+                    storage_dead(_59)
+                    storage_dead(_58)
+                    storage_dead(_57)
+                    storage_dead(ret)
+                    unwind_terminate
+                storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            conditional_drop[impl_Destruct_for_Vec::drop_glue<'13, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+            ↳⚡ storage_dead(_51)
+                storage_dead(_49)
+                storage_dead(w)
+                storage_dead(v)
+                storage_dead(c)
+                unwind_continue
+            storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            return
+        },
+    }
+    storage_live(val_40)
+    val_40 = copy (_34 as variant ControlFlow::Continue)._0
+    y_33 = copy val_40
+    storage_dead(val_40)
+    fake_read(y_33)
+    storage_dead(_37)
+    storage_dead(_34)
+    storage_live(_41)
+    storage_live(_42)
+    _42 = move a
+    _41 = drop<Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}, impl_Destruct_for_Vec<u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]](move _42)
+    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'14, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] _42
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    storage_dead(_42)
+    storage_dead(_41)
+    storage_live(_43)
+    storage_live(_44)
+    _44 = move v
+    _43 = drop<Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}, impl_Destruct_for_Vec<u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]](move _44)
+    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'15, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] _44
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    storage_dead(_44)
+    storage_dead(_43)
+    storage_live(_45)
+    storage_live(_46)
+    storage_live(_47)
+    _47 = copy r
+    storage_live(_48)
+    _48 = copy x_25
+    _49 = copy _47 panic.+ copy _48
+    _46 = move _49
+    storage_dead(_48)
+    storage_dead(_47)
+    storage_live(_50)
+    _50 = copy y_33
+    _51 = copy _46 panic.+ copy _50
+    _45 = move _51
+    storage_dead(_50)
+    storage_dead(_46)
+    _0 = Result::Ok { _0: move _45 }
+    storage_dead(_45)
+    storage_dead(y_33)
+    storage_dead(x_25)
+    storage_dead(r)
+    conditional_drop[impl_Destruct_for_Vec::drop_glue<'16, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] a
+    ↳⚡ conditional_drop[impl_Destruct_for_Option::drop_glue<'4, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    storage_dead(a)
+    conditional_drop[impl_Destruct_for_Option::drop_glue<'17, Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]}]] w
+    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'6, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+        ↳⚡ storage_dead(_51)
+            storage_dead(_49)
+            storage_dead(w)
+            storage_dead(v)
+            storage_dead(c)
+            storage_dead(_68)
+            storage_dead(_67)
+            storage_dead(_66)
+            storage_dead(_65)
+            storage_dead(_64)
+            storage_dead(_63)
+            storage_dead(_62)
+            storage_dead(_61)
+            storage_dead(_60)
+            storage_dead(_59)
+            storage_dead(_58)
+            storage_dead(_57)
+            storage_dead(ret)
+            unwind_terminate
+        storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    conditional_drop[impl_Destruct_for_Vec::drop_glue<'18, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] v
+    ↳⚡ storage_dead(_51)
+        storage_dead(_49)
+        storage_dead(w)
+        storage_dead(v)
+        storage_dead(c)
+        unwind_continue
+    storage_dead(_51)
+    storage_dead(_49)
+    storage_dead(w)
+    storage_dead(v)
+    storage_dead(c)
+    storage_dead(_68)
+    storage_dead(_67)
+    storage_dead(_66)
+    storage_dead(_65)
+    storage_dead(_64)
+    storage_dead(_63)
+    storage_dead(_62)
+    storage_dead(_61)
+    storage_dead(_60)
+    storage_dead(_59)
+    storage_dead(_58)
+    storage_dead(_57)
+    storage_dead(ret)
+    return
+}
+
+
+
