@@ -829,6 +829,10 @@ pub struct TranslateOptions {
     pub reconstruct_matches: bool,
     /// Insert the `StorageDead`s that MIR omits for some locals.
     pub deallocate_all_locals: bool,
+    /// Replace the cleanup paths taken on unwind with a plain `unwind_continue`. LLBC gives each
+    /// call its own copy of its cleanup path, which makes large functions with many live
+    /// droppable locals blow up. Set by `--preset=aeneas`.
+    pub remove_unwind_paths: bool,
     // Use `DeBruijnVar::Free` for the variables bound in item signatures.
     pub unbind_item_vars: bool,
     /// List of patterns to assign a given opacity to. Same as the corresponding `TranslateOptions`
@@ -1010,6 +1014,9 @@ impl TranslateOptions {
             reconstruct_asserts: options.reconstruct_asserts,
             reconstruct_matches: options.reconstruct_matches,
             deallocate_all_locals: options.deallocate_all_locals,
+            // Aeneas doesn't model unwinding. This is not a `CliOpts` field to keep the serialized
+            // options (which charon-ml parses strictly) unchanged.
+            remove_unwind_paths: matches!(options.preset, Some(Preset::Aeneas)),
             lift_associated_types,
             unbind_item_vars: options.unbind_item_vars,
             translate_all_methods: options.translate_all_methods,

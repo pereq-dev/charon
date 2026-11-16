@@ -1,0 +1,356 @@
+# Final LLBC before serialization:
+
+// Full name: core::convert::From
+#[lang_item(From)]
+#[diagnostic_item("From")]
+pub trait From<Self, T>
+{
+    fn from;
+    non-dyn-compatible
+}
+
+// Full name: core::convert::{impl From<T> for T}::from
+pub fn from<T>(_1: T) -> T
+= <opaque>
+
+// Full name: core::convert::{impl From<T> for T}
+impl<T> "impl_From_for_T" From<T> for T {
+    fn from = from<T>
+    non-dyn-compatible
+}
+
+opaque type ()
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::mem::drop
+#[diagnostic_item("mem_drop")]
+pub fn drop<T>(_1: T)
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+// Full name: core::ops::control_flow::ControlFlow
+#[diagnostic_item("ControlFlow")]
+pub enum ControlFlow<B, C> {
+  Continue { _0: C },
+  Break { _0: B },
+}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::result::{impl Try for Result<T, E>}::branch
+pub fn branch<T, E>(_1: Result<T, E>) -> ControlFlow<Result<!, E>, T>
+= <opaque>
+
+// Full name: core::result::{impl FromResidual<Result<!, E>> for Result<T, F>}::from_residual
+#[track_caller]
+pub fn from_residual<T, E, F>(_1: Result<!, E>) -> Result<T, F>
+where
+    TraitClause0: (F: From<E>),
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T>
+
+// Full name: alloc::boxed::{Box<T>}::new
+#[track_caller]
+#[diagnostic_item("box_new")]
+pub fn new<T>(_1: T) -> Box<T>
+= <opaque>
+
+// Full name: alloc::vec::Vec
+#[diagnostic_item("Vec")]
+pub opaque type Vec<T>
+
+// Full name: alloc::slice::{[T]}::into_vec
+pub fn into_vec<T, A>(_1: Box<[T]>) -> Vec<T>
+= <opaque>
+
+// Full name: alloc::vec::Vec::{impl Destruct for Vec<T>}::drop_glue
+unsafe fn impl_Destruct_for_Vec::drop_glue<'_0, T, A>(_1: &'_0 mut Vec<T>)
+where
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: (_, _)::{impl Destruct for (A, B)}::drop_glue
+unsafe fn impl_Destruct_for_unit::drop_glue<'_0, A, B>(_1: &'_0 mut (A, B))
+where
+    Outlives0: (A: '_0),
+    Outlives1: (B: '_0),
+{
+    let _0: (); // return
+    let _1: &'1 mut (A, B); // arg #1
+
+    storage_live(_0)
+    _0 = ()
+    drop[{built_in impl Destruct for A}::drop_glue<'2>] (*_1).0
+    ↳⚡ unwind_continue
+    drop[{built_in impl Destruct for B}::drop_glue<'3>] (*_1).1
+    ↳⚡ unwind_continue
+    storage_dead(_1)
+    return
+}
+
+// Full name: (_, _)::{impl Destruct for (A, B)}
+impl<A, B> "impl_Destruct_for_unit" Destruct for (A, B) {
+    fn drop_glue<'_0_1> = impl_Destruct_for_unit::drop_glue<'_0_1, A, B>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::f
+pub fn f(b: bool) -> Result<u32, ()>
+{
+    let _0: Result<u32, ()>; // return
+    let b: bool; // arg #1
+    let _2: bool; // anonymous local
+    let _3: (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = copy b
+    if move _2 {
+    } else {
+        storage_live(_3)
+        _3 = ()
+        _0 = Result::Err { _0: move _3 }
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(b)
+        return
+    }
+    _0 = Result::Ok { _0: const 1u32 }
+    storage_dead(_2)
+    storage_dead(b)
+    return
+}
+
+// Full name: test_crate::g
+pub fn g(b: bool) -> Result<u32, ()>
+{
+    let _0: Result<u32, ()>; // return
+    let b: bool; // arg #1
+    let a: Vec<u8>; // local
+    let x_3: u32; // local
+    let _4: ControlFlow<Result<!, ()>, u32>; // anonymous local
+    let _5: Result<u32, ()>; // anonymous local
+    let _6: bool; // anonymous local
+    let residual_7: Result<!, ()>; // local
+    let _8: Result<!, ()>; // anonymous local
+    let val_9: u32; // local
+    let c: Vec<u8>; // local
+    let y_11: u32; // local
+    let _12: ControlFlow<Result<!, ()>, u32>; // anonymous local
+    let _13: Result<u32, ()>; // anonymous local
+    let _14: bool; // anonymous local
+    let residual_15: Result<!, ()>; // local
+    let _16: Result<!, ()>; // anonymous local
+    let val_17: u32; // local
+    let _18: (); // anonymous local
+    let _19: (Vec<u8>, Vec<u8>); // anonymous local
+    let _20: Vec<u8>; // anonymous local
+    let _21: Vec<u8>; // anonymous local
+    let _22: u32; // anonymous local
+    let _23: u32; // anonymous local
+    let _24: u32; // anonymous local
+    let _25: u32; // anonymous local
+    let ret_26: Vec<u8>; // local
+    let x_27: Box<[u8; 1usize]>; // local
+    let y_28: Box<[u8]>; // local
+    let ret_29: Vec<u8>; // local
+    let x_30: Box<[u8; 1usize]>; // local
+    let y_31: Box<[u8]>; // local
+    let _32: [u8; 1usize]; // anonymous local
+    let _33: Box<[u8; 1usize]>; // anonymous local
+    let _34: [u8; 1usize]; // anonymous local
+    let _35: Box<[u8; 1usize]>; // anonymous local
+
+    storage_live(_0)
+    storage_live(_25)
+    storage_live(a)
+    storage_live(_32)
+    _32 = [const 1u8]
+    storage_live(_33)
+    _33 = new<[u8; 1usize]>(move _32)
+    ↳⚡ unwind_continue
+    storage_live(ret_26)
+    storage_live(x_27)
+    storage_live(y_28)
+    storage_dead(_32)
+    x_27 = noretag move _33
+    storage_dead(_33)
+    y_28 = unsize_cast<Box<[u8]>, 1usize>(move x_27)
+    ret_26 = into_vec<u8, Global>(move y_28)
+    ↳⚡ unwind_continue
+    storage_dead(y_28)
+    storage_dead(x_27)
+    a = move ret_26
+    fake_read(a)
+    storage_live(x_3)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    _5 = f(move _6)
+    ↳⚡ unwind_continue
+    storage_dead(_6)
+    _4 = branch<u32, ()>(move _5)
+    ↳⚡ unwind_continue
+    storage_dead(_5)
+    match _4 {
+        ControlFlow::Continue => {
+        },
+        ControlFlow::Break => {
+            storage_live(residual_7)
+            residual_7 = copy (_4 as variant ControlFlow::Break)._0
+            storage_live(_8)
+            _8 = copy residual_7
+            _0 = from_residual<u32, (), ()>[impl_From_for_T<()>](move _8)
+            ↳⚡ unwind_continue
+            storage_dead(_8)
+            storage_dead(residual_7)
+            storage_dead(_4)
+            storage_dead(x_3)
+            conditional_drop[impl_Destruct_for_Vec::drop_glue<'5, u8, Global>] a
+            ↳⚡ unwind_continue
+            storage_dead(a)
+            storage_dead(_25)
+            storage_dead(b)
+            storage_dead(ret_29)
+            storage_dead(ret_26)
+            return
+        },
+    }
+    storage_live(val_9)
+    val_9 = copy (_4 as variant ControlFlow::Continue)._0
+    x_3 = copy val_9
+    storage_dead(val_9)
+    fake_read(x_3)
+    storage_dead(_4)
+    storage_live(c)
+    storage_live(_34)
+    _34 = [const 2u8]
+    storage_live(_35)
+    _35 = new<[u8; 1usize]>(move _34)
+    ↳⚡ unwind_continue
+    storage_live(ret_29)
+    storage_live(x_30)
+    storage_live(y_31)
+    storage_dead(_34)
+    x_30 = noretag move _35
+    storage_dead(_35)
+    y_31 = unsize_cast<Box<[u8]>, 1usize>(move x_30)
+    ret_29 = into_vec<u8, Global>(move y_31)
+    ↳⚡ unwind_continue
+    storage_dead(y_31)
+    storage_dead(x_30)
+    c = move ret_29
+    fake_read(c)
+    storage_live(y_11)
+    storage_live(_12)
+    storage_live(_13)
+    storage_live(_14)
+    _14 = copy b
+    _13 = f(move _14)
+    ↳⚡ unwind_continue
+    storage_dead(_14)
+    _12 = branch<u32, ()>(move _13)
+    ↳⚡ unwind_continue
+    storage_dead(_13)
+    match _12 {
+        ControlFlow::Continue => {
+        },
+        ControlFlow::Break => {
+            storage_live(residual_15)
+            residual_15 = copy (_12 as variant ControlFlow::Break)._0
+            storage_live(_16)
+            _16 = copy residual_15
+            _0 = from_residual<u32, (), ()>[impl_From_for_T<()>](move _16)
+            ↳⚡ unwind_continue
+            storage_dead(_16)
+            storage_dead(residual_15)
+            storage_dead(_12)
+            storage_dead(y_11)
+            conditional_drop[impl_Destruct_for_Vec::drop_glue<'11, u8, Global>] c
+            ↳⚡ unwind_continue
+            storage_dead(c)
+            storage_dead(x_3)
+            conditional_drop[impl_Destruct_for_Vec::drop_glue<'5, u8, Global>] a
+            ↳⚡ unwind_continue
+            storage_dead(a)
+            storage_dead(_25)
+            storage_dead(b)
+            storage_dead(ret_29)
+            storage_dead(ret_26)
+            return
+        },
+    }
+    storage_live(val_17)
+    val_17 = copy (_12 as variant ControlFlow::Continue)._0
+    y_11 = copy val_17
+    storage_dead(val_17)
+    fake_read(y_11)
+    storage_dead(_12)
+    storage_live(_18)
+    storage_live(_19)
+    storage_live(_20)
+    _20 = move a
+    storage_live(_21)
+    _21 = move c
+    _19 = (move _20, move _21)
+    conditional_drop[impl_Destruct_for_Vec::drop_glue<'7, u8, Global>] _21
+    ↳⚡ unwind_continue
+    storage_dead(_21)
+    conditional_drop[impl_Destruct_for_Vec::drop_glue<'8, u8, Global>] _20
+    ↳⚡ unwind_continue
+    storage_dead(_20)
+    _18 = drop<(Vec<u8>, Vec<u8>)>[impl_Destruct_for_unit<Vec<u8>, Vec<u8>>](move _19)
+    ↳⚡ unwind_continue
+    storage_dead(_19)
+    storage_dead(_18)
+    storage_live(_22)
+    storage_live(_23)
+    _23 = copy x_3
+    storage_live(_24)
+    _24 = copy y_11
+    _25 = copy _23 panic.+ copy _24
+    _22 = move _25
+    storage_dead(_24)
+    storage_dead(_23)
+    _0 = Result::Ok { _0: move _22 }
+    storage_dead(_22)
+    storage_dead(y_11)
+    conditional_drop[impl_Destruct_for_Vec::drop_glue<'12, u8, Global>] c
+    ↳⚡ unwind_continue
+    storage_dead(c)
+    storage_dead(x_3)
+    conditional_drop[impl_Destruct_for_Vec::drop_glue<'13, u8, Global>] a
+    ↳⚡ unwind_continue
+    storage_dead(a)
+    storage_dead(_25)
+    storage_dead(b)
+    storage_dead(ret_29)
+    storage_dead(ret_26)
+    return
+}
+
+
+

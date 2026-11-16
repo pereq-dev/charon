@@ -74,6 +74,7 @@ pub mod control_flow {
     pub mod duplicate_return;
     pub mod merge_goto_chains;
     pub mod prettify_cfg;
+    pub mod remove_unwind_paths;
     pub mod ullbc_to_llbc;
 }
 
@@ -198,6 +199,9 @@ pub fn run_transformation_passes(options: &CliOpts, ctx: &mut TransformCtx) {
         CowBox::Borrowed(&simplify_output::index_intermediate_assigns::Transform),
         // Remove locals of type `()` which show up a lot.
         CowBox::Borrowed(&simplify_output::remove_unit_locals::Transform),
+        // Replace the cleanup paths taken on unwind with a plain `unwind_continue` (only with
+        // `--preset=aeneas`). Must come before `duplicate_return`, which copies them.
+        CowBox::Borrowed(&control_flow::remove_unwind_paths::Transform),
         // Duplicate return blocks and unwind paths.
         CowBox::Borrowed(&control_flow::duplicate_return::Transform),
         // Reconstruct matches on enum variants.
